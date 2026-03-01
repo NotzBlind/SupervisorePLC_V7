@@ -1,0 +1,25 @@
+{
+  "auth": {
+    "enabled": true,
+    "secret_key": "CHANGE_ME_SUPERVISORE_SECRET"
+  },
+  "plcs": [
+    {
+      "id": "PLC1",
+      "protocol": "FINS",
+      "plc_ip": "192.168.178.200",
+      "plc_node": 200,
+      "plc_port": 9600,
+      "local_node": 200,
+      "vars": {
+        "tcm_dm": 1,
+        "oee_dm": 1,
+        "good_dm": 1,
+        "scrap_dm": 1,
+        "word_order": "LOW_HIGH"
+      }
+    }
+  ],
+  "fins": null,
+  "dm_fields": []
+}

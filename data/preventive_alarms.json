@@ -1,0 +1,29 @@
+{
+  "PLC1": {
+    "alarm_output": {
+      "var": "Bool",
+      "on_value": 1,
+      "off_value": 0
+    },
+    "alarms": [
+      {
+        "id": "Prev001",
+        "source_var": "Test",
+        "trigger_value": 10,
+        "text": "Soglia scarto raggiunta",
+        "tag": "maintenance",
+        "enabled": true,
+        "reset_source_on_ack": true
+      },
+      {
+        "id": "Prev002",
+        "source_var": "Scrap",
+        "trigger_value": 15,
+        "text": "Test allarme",
+        "tag": "production",
+        "enabled": true,
+        "reset_source_on_ack": false
+      }
+    ]
+  }
+}

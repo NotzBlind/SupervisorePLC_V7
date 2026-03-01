@@ -1,0 +1,31 @@
+:root{
+    --border:#ddd;
+    --muted:#666;
+    --bg:#fff;
+    --soft:#fafafa;
+    --text:#111;
+    --ok:#0a7a2f;
+    --ko:#b00020;
+    --card:#fff;
+    --th:#fafafa;
+    --flash:#fff3bf;
+    --sidebar:#f7f7f8;
+  }
+
+
+  /* DARK THEME */
+  :root[data-theme="dark"]{
+    --border:#2a2a2a;
+    --muted:#b0b0b0;
+    --bg:#0f0f10;
+    --soft:#141416;
+    --text:#f2f2f2;
+    --card:#121214;
+    --th:#151518;
+    --flash:#3a2f10;
+    --sidebar:#121214;
+  }
+
+  :root[data-theme="dark"] select{ color-scheme: dark; }
+
+  :root[data-theme="light"] select{ color-scheme: light; }

@@ -1,0 +1,79 @@
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size:16px;
+    line-height:1.35;
+    tbody>tr>td{
+    text-align: center;
+}
+  }
+
+
+  /* Layout */
+  .app{
+    min-height: 100vh;
+    display:flex;
+    width:100%;
+  }
+
+
+  .sidebar{
+    width: 270px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 16px 14px;
+    position: sticky;
+    top:0;
+    height: 100vh;
+    overflow:auto;
+  }
+
+
+  .main{
+    flex:1;
+    min-width: 0;
+  }
+
+
+  /* topbar */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    background: var(--bg);
+    position: sticky;
+    top:0;
+    z-index: 5;
+  }
+
+
+  /* cards */
+  .container{
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 18px 22px;
+  }
+
+  @media (max-width: 640px){
+    .container{ padding: 14px; }
+
+    .sidebar{
+      position: fixed;
+      left:0; top:0; bottom:0;
+      transform: translateX(-105%);
+      transition: transform .18s ease;
+      z-index: 30;
+      width: 78%;
+      max-width: 320px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.2);
+    }
+
+    .sidebar.open{ transform: translateX(0); }
+  }

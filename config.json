@@ -1,0 +1,112 @@
+{
+  "auth": {
+    "enabled": true,
+    "secret_key": "CHANGE_ME_SUPERVISORE_SECRET"
+  },
+  "plcs": [
+    {
+      "id": "PLC1",
+      "protocol": "FINS",
+      "fins": {
+        "plc_ip": "192.168.178.200",
+        "plc_node": 200,
+        "plc_port": 9600,
+        "local_node": 201,
+        "timeout_s": 3.0
+      },
+      "dm_fields": [
+        {
+          "name": "Scrap",
+          "dm": 12,
+          "data_type": "INT32",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": true
+        },
+        {
+          "name": "Good",
+          "dm": 10,
+          "data_type": "INT32",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": true
+        },
+        {
+          "name": "ScrapCount",
+          "dm": 212,
+          "data_type": "UINT32",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": true
+        },
+        {
+          "name": "GoodCount",
+          "dm": 210,
+          "data_type": "UINT32",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": true
+        },
+        {
+          "name": "OEE",
+          "dm": 202,
+          "data_type": "REAL",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": true
+        },
+        {
+          "name": "TCM",
+          "dm": 200,
+          "data_type": "REAL",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": true
+        },
+        {
+          "name": "Bool",
+          "dm": 0,
+          "data_type": "BOOL_BIT",
+          "bit": 0,
+          "area": "CIO",
+          "access": "RW",
+          "word_order": null,
+          "is_default": false
+        },
+        {
+          "name": "Test",
+          "dm": 100,
+          "data_type": "INT32",
+          "bit": null,
+          "area": null,
+          "access": "RW",
+          "word_order": "LOW_HIGH",
+          "is_default": false
+        },
+        {
+          "name": "Random",
+          "dm": 1,
+          "data_type": "REAL",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": false
+        }
+      ],
+      "preventive": null
+    }
+  ]
+}

@@ -1,0 +1,552 @@
+* { box-sizing: border-box; }
+
+  .brand{
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .brand small{ font-weight: 600; color: var(--muted); font-size: 12px; }
+
+  .nav{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top: 10px;
+  }
+
+  .nav button{
+    width:100%;
+    text-align:left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border:1px solid var(--border);
+    background: transparent;
+    cursor:pointer;
+    font-size: 14px;
+  }
+
+  .nav button.active{
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .nav .hint{
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 2px 10px;
+  }
+
+  .leftTop{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width: 0;
+  }
+
+  .burger{
+    display:none;
+    width:44px;
+    height:38px;
+    border-radius: 12px;
+  }
+
+  .greetWrap{
+    min-width: 0;
+  }
+
+  .greet{ font-size: 18px; font-weight: 800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .sub{ font-size: 13px; color: var(--muted); }
+
+
+  .righttools{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+
+
+  .card{
+    border:1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 14px 0;
+    background: var(--card);
+  }
+
+
+  h3{ margin: 0 0 10px; font-size: 18px; }
+
+
+  .small{ font-size: 13px; color: var(--muted); }
+
+  .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 13px; color:var(--muted); }
+
+
+  .tag{ display:inline-block; padding:3px 10px; border:1px solid var(--border); border-radius:999px; font-size:13px; background: transparent; }
+
+
+  .row2{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+
+  .row4{ display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; }
+
+  @media (max-width: 900px){
+    .row4{ grid-template-columns: 1fr 1fr; }
+
+  }
+
+  @media (max-width: 640px){
+    .row2{ grid-template-columns: 1fr; }
+
+    .row4{ grid-template-columns: 1fr; }
+
+  }
+
+
+  label{ display:block; margin: 8px 0 6px; font-size: 13px; color: var(--muted); }
+
+
+  input, select{
+    width:100%;
+    padding: 10px 10px;
+    border-radius: 10px;
+    border:1px solid var(--border);
+    font-size: 15px;
+    background: transparent;
+    color: var(--text);
+  }
+
+
+  /* Fix dropdown in dark mode (options background/text) */
+  select, option, optgroup{
+    background-color: var(--card);
+    color: var(--text);
+  }
+
+
+  button{
+    padding: 9px 12px;
+    border-radius: 10px;
+    border:1px solid var(--border);
+    cursor:pointer;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  button.primary{
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+
+  /* Generic "active" state for filter buttons (e.g. Log: Oggi / Turni) */
+  button.btn-active{
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  button.danger{
+    background: var(--ko);
+    color: #fff;
+    border-color: var(--ko);
+  }
+
+
+
+  .pill{
+    padding:3px 10px;
+    border-radius:999px;
+    font-size:13px;
+    border:1px solid var(--border);
+    display:inline-block;
+  }
+
+  .ok{ background: var(--ok); color:#fff; border-color: var(--ok); }
+
+  .err{ background: var(--ko); color:#fff; border-color: var(--ko); }
+
+
+  .dot{
+    width:10px; height:10px; border-radius:50%;
+    display:inline-block; margin-right:8px; vertical-align:middle;
+  }
+
+  .dot.ok{ background: var(--ok); }
+
+  .dot.ko{ background: var(--ko); }
+
+
+  .sep{ height:1px; background:var(--border); margin:12px 0; opacity:.55; }
+
+
+  details{
+    border:1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: var(--soft);
+    margin-top: 12px;
+  }
+
+  summary{
+    cursor:pointer;
+    font-weight: 700;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    user-select:none;
+  }
+
+  .sum-left{ display:flex; align-items:center; gap:10px; }
+
+
+  .table-wrap{
+    width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    margin-top: 10px;
+  }
+
+  table{
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+  }
+
+  th, td{
+    border-bottom: 1px solid var(--border);
+    padding: 10px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  th{
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    background: var(--th);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+
+  .tog{ 
+    display:inline-flex; 
+    gap: 20px;
+    padding:4px 6px; 
+    align-items:center; 
+    flex-wrap:wrap; 
+  }
+
+  .btnOn{ border-color: var(--ok);
+    margin-right: 4px; 
+    color: var(--ok); 
+    background: transparent; 
+  }
+
+  .btnOff{ border-color: var(--ko); 
+    color: var(--ko); 
+    background: transparent; 
+  }
+
+  .muted{ color:var(--muted); 
+    font-size:12px; 
+  }
+
+
+  .cell-flash{ animation: flash 0.25s ease
+    ; }
+
+  @keyframes flash{ from{ background:var(--flash); }
+ to{ background:transparent; }
+ }
+
+
+  /* Login collapse */
+  .collapse{ display:none; }
+
+  .collapse.open{ display:block; }
+
+
+  /* Login modal (usato per Reset allarmi) */
+  .modal-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    /* SaaS-style overlay */
+    background: rgba(0,0,0,.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open{ display:block; }
+
+  #login_card.modal{
+    display:block; /* forza visibile anche se fuori sezione */
+    position:fixed;
+    top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    width: min(520px, calc(100vw - 32px));
+    z-index: 1001;
+    /* SaaS card look */
+    background: var(--card);
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border-radius: 18px;
+    padding: 18px 18px 16px 18px;
+    box-shadow:
+      0 24px 80px rgba(0,0,0,.55),
+      0 2px 0 rgba(255,255,255,.04) inset;
+  }
+
+  /* Fallback se color-mix non supportato */
+  @supports not (color-mix(in srgb, white 50%, black)){
+    #login_card.modal{ border: 1px solid var(--border); }
+  }
+
+  #login_card.modal .cardHead{
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  #login_card.modal h3{ font-size: 18px; letter-spacing: .2px; }
+
+  #login_card.modal #login_hint{
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.35;
+    margin-top: 0 !important;
+    margin-bottom: 12px;
+  }
+
+  #login_card.modal input{
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 12px;
+    font-size: 14px;
+  }
+
+  #login_card.modal input:focus{
+    outline: none;
+    border-color: color-mix(in srgb, var(--text) 35%, var(--border));
+    box-shadow: 0 0 0 3px rgba(100,150,255,.16);
+  }
+
+  /* Primary button more "SaaS" */
+  #login_card.modal button.primary{
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 10px 20px rgba(0,0,0,.22);
+  }
+
+  #login_card.modal .iconbtn{
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--soft) 70%, transparent);
+  }
+
+  .card .cardHead{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+
+  .iconbtn{
+    border:1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor:pointer;
+  }
+
+
+  /* Sections */
+  .section{ display:none; }
+
+  .section.active{ display:block; }
+
+
+  /* Mobile sidebar */
+  .overlay{
+    display:none;
+    position: fixed;
+    inset:0;
+    background: rgba(0,0,0,.35);
+    z-index: 20;
+  }
+
+  .overlay.open{ display:block; }
+
+
+  @media (max-width: 900px){
+    .burger{ display:inline-block; }
+
+  }
+
+
+  /* ===== CONFIG VALIDATION ===== */
+  .cell-error{
+    outline: 2px solid var(--ko);
+    outline-offset: -2px;
+    border-color: var(--ko) !important;
+  }
+
+  .errmsg{
+    color: var(--ko);
+    font-size: 13px;
+    margin-top: 10px;
+    white-space: pre-wrap;
+  }
+
+
+  /* ===== DISABLED UI (write locked) ===== */
+  .disabledWrap{
+    opacity: .45;
+    filter: blur(0.35px) grayscale(.25);
+    pointer-events: auto; /* vogliamo hover per tooltip */
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* blocca click sui controlli interni, ma lascia hover del wrapper */
+  .disabledWrap *{
+    pointer-events: none;
+  }
+
+
+  .tip{
+    position: relative;
+    cursor: help;
+  }
+
+  .tip::after{
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    top: -8px;
+    transform: translate(-50%, -100%);
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(0,0,0,.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease;
+    z-index: 50;
+  }
+
+  .tip:hover::after{
+    opacity: 1;
+  }
+
+
+/* ===========================
+   IDLE TIMEOUT BANNER
+   =========================== */
+.idle-banner{
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--flash);
+  background: var(--flash);
+  color: var(--text);
+  border-radius: 12px;
+  margin: 10px 14px 0 14px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.06);
+}
+
+.idle-banner__actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.idle-banner button{
+  white-space: nowrap;
+}
+
+
+/* Preventive: centered + big checkbox for reset counter */
+.pm-reset-center{
+  justify-content:flex-start;
+}
+.pm-reset-wrap{
+  display:flex;
+  justify-content:flex-start;
+}
+.pm-reset-label{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  font-size:16px;
+  font-weight:600;
+}
+
+/* Size */
+.pm-reset-label input[type="checkbox"]{
+  width:22px;
+  height:22px;
+  transform: scale(1.4);
+  cursor:pointer;
+}
+
+/* Color (OFF soft red, ON blue) */
+.pm-reset-label input[type="checkbox"]{
+  accent-color: #03fd52;
+}
+.pm-reset-label input[type="checkbox"]:checked{
+  accent-color: #f70202;
+}
+
+
+/* === Dynamic reset checkbox text (CSS only) === */
+.pm-reset-text::before {
+  content: "Non azzerare DM";
+  color: #03fd52;
+  transition: .2s ease;
+}
+
+.pm-reset-label input[type="checkbox"]:checked + .pm-reset-text::before {
+  content: "Azzeramento DM attivo";
+  color: #f70202;
+}
+
+
+/* RW inline controls: space between input/button/feedback */
+.rw-inline{
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;           /* <— aumenta/diminuisci distanza qui */
+  flex-wrap: wrap;
+}

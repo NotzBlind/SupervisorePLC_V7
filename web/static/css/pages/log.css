@@ -1,0 +1,51 @@
+/* Log page (SaaS UI) */
+
+.segmented{
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(0,0,0,.06);
+}
+
+.segmented .seg-btn{
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 9px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, transform .08s ease;
+  white-space: nowrap;
+}
+
+.segmented .seg-btn + .seg-btn{
+  border-left: 1px solid var(--border);
+}
+
+.segmented .seg-btn:hover{
+  background: rgba(255,255,255,.06);
+  color: var(--text);
+}
+
+.segmented .seg-btn:active{
+  transform: translateY(1px);
+}
+
+.segmented .seg-btn.btn-active{
+  background: var(--card);
+  color: var(--text);
+}
+
+/* in dark theme, keep active strong */
+:root[data-theme="dark"] .segmented .seg-btn.btn-active{
+  background: rgba(255,255,255,.06);
+}
+
+/* Make toolbar wrap nicely */
+#page_log .toolbar{
+  align-items: flex-end;
+}
