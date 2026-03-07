@@ -1,0 +1,29 @@
+div.card-body{
+    flex-direction: column;
+}
+
+.flex-align-center{
+    display: flex;
+    align-items: center;
+}
+
+app-input{
+    margin: 5px;
+}
+
+app-input[placeholder="Username"]{
+    margin-top: 30px;
+}
+app-input[placeholder="Password"]{
+    margin-bottom: 30px;
+}
+
+#hide-password-icon{
+    transform: translate(-47px, -13px);
+    width: 0;
+}
+
+mat-spinner{
+    margin-top: 30px;
+    padding-bottom: 10px;
+}

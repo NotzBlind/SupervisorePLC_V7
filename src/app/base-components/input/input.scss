@@ -1,0 +1,20 @@
+@import '../../../styles.css';
+
+.mat-input{
+    background: var(--soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 12px;
+    font-size: 14px;
+    width: 210px;
+
+    &:disabled{
+        background-color: var(--disabled-color);
+    }
+}
+
+.pad-right{
+    padding-right: 40px;
+    width: 184px;
+}

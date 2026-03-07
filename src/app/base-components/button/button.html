@@ -1,0 +1,18 @@
+@if(type() === "icon"){
+<div [class]="buttonClass" (click)="click()">
+	<span class="material-icons">{{iconname()}}</span>
+</div>
+} @if(type() === "text"){
+<div [class]="buttonClass" (click)="click()">
+	<div style="display: flex; justify-content: center; width: stretch;">
+        <span>{{label()}}</span>
+    </div>
+</div>
+} @if(type() === "iconText"){
+<div [class]="buttonClass" (click)="click()">
+	<span class="material-icons">{{iconname()}}</span>
+    <div style="display: flex; justify-content: center; width: stretch;">
+        <span>{{label()}}</span>
+    </div>
+</div>
+}

@@ -1,0 +1,19 @@
+<app-card>
+    <div class="card-body flex-align-center">
+        <h1>Supervisore</h1>
+        <app-input type="text" placeholder="Username" [disabled]="isLoading()" (onChange)="changeUsername($event)"></app-input>
+        <div class="flex-align-center">
+            <app-input [type]="isPasswordVisible ? 'text' : 'password'" placeholder="Password" variant="icon-right" [disabled]="isLoading()" (onChange)="changePassword($event)"></app-input>
+            <div id="hide-password-icon">
+                <app-button type="icon" [iconname]="isPasswordVisible ? 'visibility_off' : 'visibility'" variant="transparent" (onClick)="togglePasswordVisibility()"></app-button>
+            </div>
+        </div>
+        @if(this.showLoginError()){
+            <span class="error-message">Username o password errati</span>
+        }
+        <app-button type="iconText" iconname="login" label="Login" [disabled]="isLoading()" (onClick)="attemptLogin()"></app-button>
+        @if(this.isLoading()){
+            <mat-spinner diameter="40"></mat-spinner>
+        }
+    </div>
+</app-card>

@@ -1,0 +1,52 @@
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+body[data-theme="dark"]{
+    --border: #2a2a2a;
+    --active-shadow: white;
+    --muted: #b0b0b0;
+    --bg: #141414;
+    --bg-button: #282828;
+    --soft: #141416;
+    --text: #f2f2f2;
+    --card: #121214;
+    --th: #151518;
+    --flash: #3a2f10;
+    --sidebar: #121214;
+    --disabled-color: #1e1e1e;
+    --accent-color-primary: rgb(0, 162, 135);
+    --mat-progress-spinner-active-indicator-color: var(--accent-color-primary);
+}
+
+body[data-theme="light"]{
+    --border: #ddd;
+    --muted: #666;
+    --bg: #fff;
+    --soft: #fafafa;
+    --text: #111;
+    --card: #fff;
+    --th: #fafafa;
+    --flash: #fff3bf;
+    --sidebar: #f7f7f8;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+
+:root{
+    --ok: #0a7a2f;
+    --ko: #b00020;
+}
+
+.error-message{
+    color: var(--ko);
+    padding: 5px;
+}
