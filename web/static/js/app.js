@@ -11,6 +11,7 @@ async function boot(){
   initLogUI();
   initChatUI();
   initPrevManageUI();
+  initMachinesUI();
   initShiftsUI();
 
   await refreshMe();

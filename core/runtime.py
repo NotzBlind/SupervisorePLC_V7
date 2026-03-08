@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+import threading
 from typing import Any, Dict
 
 from .convert import (
@@ -16,6 +17,23 @@ from .models import Config, DmField
 from .storage import load_config
 
 FINS_TIMEOUT_S = 3.0
+
+# ---------------------------------------------------------------------------
+# Concorrenza FINS
+#
+# Se la UI fa polling (snapshot/WS) mentre un operatore scrive, il PLC Omron
+# può non rispondere a uno dei due pacchetti -> socket.timeout.
+# Serializziamo tutte le operazioni FINS per PLC con un lock dedicato.
+# ---------------------------------------------------------------------------
+_PLC_LOCKS: Dict[str, threading.Lock] = {}
+
+
+def _plc_lock(plc_id: str) -> threading.Lock:
+    lk = _PLC_LOCKS.get(plc_id)
+    if lk is None:
+        lk = threading.Lock()
+        _PLC_LOCKS[plc_id] = lk
+    return lk
 
 
 def _client_from_plc(plc) -> FinsUdpClient:
@@ -139,22 +157,24 @@ def read_all_from_config() -> Dict[str, Any]:
             continue
 
         try:
-            client = _client_from_plc(plc)
+            # Serializza letture/scritture per singolo PLC
+            with _plc_lock(plc.id):
+                client = _client_from_plc(plc)
 
-            for f in plc.dm_fields:
-                v = _read_field(client, f)
-                values[f"{plc.id}.{f.name}"] = {
-                    "type": f.data_type,
-                    "dm": f.dm,
-                    "bit": f.bit,
-                    "area": f.area,
-                    "access": f.access,
-                    "word_order": f.word_order,
-                    "is_default": f.is_default,
-                    "value": v,
-                }
+                for f in plc.dm_fields:
+                    v = _read_field(client, f)
+                    values[f"{plc.id}.{f.name}"] = {
+                        "type": f.data_type,
+                        "dm": f.dm,
+                        "bit": f.bit,
+                        "area": f.area,
+                        "access": f.access,
+                        "word_order": f.word_order,
+                        "is_default": f.is_default,
+                        "value": v,
+                    }
 
-            plc_status[plc.id] = {"ok": True, "error": None, "ts_ms": now_ms}
+                plc_status[plc.id] = {"ok": True, "error": None, "ts_ms": now_ms}
 
         except Exception as e:
             plc_status[plc.id] = {"ok": False, "error": str(e), "ts_ms": now_ms}
@@ -173,7 +193,206 @@ def read_all_from_config() -> Dict[str, Any]:
                         "value": None,
                     }
 
-    return {"ok": True, "timestamp_ms": now_ms, "values": values, "plc_status": plc_status}
+    # ------------------------------------------------------------
+    # Aggregazione Macchine/Stazioni
+    # ------------------------------------------------------------
+    machines_out: Dict[str, Any] = {}
+    try:
+        def _num(v):
+            return v if isinstance(v, (int, float)) else None
+
+        def _get(pid: str, var: str | None):
+            if not pid or not var:
+                return None
+            return _num(values.get(f"{pid}.{var}", {}).get("value"))
+
+        def _cap01(x: float | None) -> float | None:
+            if x is None:
+                return None
+            if x < 0:
+                return 0.0
+            if x > 1:
+                return 1.0
+            return x
+
+        for m in (cfg.machines or []):
+            mid = m.id
+            st_out = []
+            tot_good = 0
+            tot_scrap = 0
+            tot_toric = 0
+            oee_sum = 0.0
+            oee_vals = []
+            weight_total = 0  # pezzi totali per media pesata
+
+            # aggregati per OEE complessivo macchina (A,P,Q)
+            sum_planned_s = 0.0
+            sum_operating_s = 0.0
+            sum_ideal_total_s = 0.0  # sum(ideal_cycle_s * total_pieces)
+
+            for s in (m.stations or []):
+                pid = s.plc_id
+
+                # mapping variabili per stazione (validato in models)
+                good_name = getattr(s, "good_var", None) or "GoodCount"
+                scrap_name = getattr(s, "scrap_var", None) or "ScrapCount"
+                toric_name = getattr(s, "toric_var", None) or "ToricCount"
+
+                good = _num(values.get(f"{pid}.{good_name}", {}).get("value"))
+                scrap = _num(values.get(f"{pid}.{scrap_name}", {}).get("value"))
+                toric = _num(values.get(f"{pid}.{toric_name}", {}).get("value"))
+
+                g_i = int(good) if isinstance(good, (int, float)) else 0
+                s_i = int(scrap) if isinstance(scrap, (int, float)) else 0
+                t_i = int(toric) if isinstance(toric, (int, float)) else 0
+                # totale pezzi: se mappato lo leggo dal PLC, altrimenti somma dei 3 contatori
+                total_var = getattr(s, "total_count_var", None) or None
+                total_read = _get(pid, total_var) if total_var else None
+                total_i = int(total_read) if isinstance(total_read, (int, float)) else (g_i + s_i + t_i)
+
+                # ----------------------
+                # OEE completo (A*P*Q)
+                # Availability = OperatingTime / PlannedProductionTime
+                # Performance  = (IdealCycleTime * TotalCount) / OperatingTime
+                # Quality      = GoodCount / TotalCount
+                # OEE%         = A*P*Q*100
+                #
+                # I tempi vengono letti dalle variabili configurate per stazione.
+                # Supporto:
+                #  - planned_time_var
+                #  - run_time_var (operating)
+                #  - down_time_var (opzionale; se manca run_time, prova planned-down)
+                #  - ideal_cycle_var (s/pezzo)
+                # ----------------------
+
+                planned_v = _get(pid, getattr(s, "planned_time_var", None))
+                run_v = _get(pid, getattr(s, "run_time_var", None))
+                down_v = _get(pid, getattr(s, "down_time_var", None))
+                ideal_v = _get(pid, getattr(s, "ideal_cycle_var", None))
+
+                planned_s = (float(planned_v) * float(getattr(s, "planned_time_scale", 1.0))) if planned_v is not None else None
+                run_s = (float(run_v) * float(getattr(s, "run_time_scale", 1.0))) if run_v is not None else None
+                down_s = (float(down_v) * float(getattr(s, "down_time_scale", 1.0))) if down_v is not None else None
+                ideal_cycle_s = (float(ideal_v) * float(getattr(s, "ideal_cycle_scale", 1.0))) if ideal_v is not None else None
+
+                operating_s = None
+                if run_s is not None:
+                    operating_s = max(0.0, run_s)
+                elif planned_s is not None and down_s is not None:
+                    operating_s = max(0.0, planned_s - down_s)
+
+                planned_prod_s = None
+                if planned_s is not None:
+                    planned_prod_s = max(0.0, planned_s)
+                elif operating_s is not None and down_s is not None:
+                    planned_prod_s = max(0.0, operating_s + down_s)
+
+                availability = None
+                if planned_prod_s is not None and planned_prod_s > 0 and operating_s is not None:
+                    availability = _cap01(operating_s / planned_prod_s)
+
+                performance = None
+                if operating_s is not None and operating_s > 0 and ideal_cycle_s is not None and ideal_cycle_s > 0 and total_i > 0:
+                    performance = _cap01((ideal_cycle_s * float(total_i)) / operating_s)
+
+                quality = None
+                if total_i > 0:
+                    quality = _cap01(float(g_i) / float(total_i))
+
+                oee = None
+                if availability is not None and performance is not None and quality is not None:
+                    oee = round((availability * performance * quality) * 100.0, 2)
+                    oee_vals.append(float(oee))
+                    oee_sum += float(oee)
+                    weight_total += total_i
+
+                # aggregazione macchina per OEE complessivo
+                if planned_prod_s is not None:
+                    sum_planned_s += planned_prod_s
+                if operating_s is not None:
+                    sum_operating_s += operating_s
+                if ideal_cycle_s is not None and total_i > 0:
+                    sum_ideal_total_s += ideal_cycle_s * float(total_i)
+
+                tot_good += g_i
+                tot_scrap += s_i
+                tot_toric += t_i
+
+                st_out.append({
+                    "id": s.id,
+                    "name": s.name,
+                    "plc_id": pid,
+                    "vars": {
+                        "good": good_name,
+                        "scrap": scrap_name,
+                        "toric": toric_name,
+                        "planned_time": getattr(s, "planned_time_var", None) or "",
+                        "run_time": getattr(s, "run_time_var", None) or "",
+                        "down_time": getattr(s, "down_time_var", None) or "",
+                        "ideal_cycle": getattr(s, "ideal_cycle_var", None) or "",
+                        "total": getattr(s, "total_count_var", None) or "",
+                    },
+                    "oee": oee,
+                    "availability": round(availability * 100.0, 2) if availability is not None else None,
+                    "performance": round(performance * 100.0, 2) if performance is not None else None,
+                    "quality": round(quality * 100.0, 2) if quality is not None else None,
+                    "good": good,
+                    "scrap": scrap,
+                    "toric": toric,
+                    "total": total_i,
+                })
+
+            # media semplice + media pesata (utile) + somma (richiesta in Home)
+            oee_avg = (sum(oee_vals) / len(oee_vals)) if oee_vals else None
+            oee_weighted = None
+            if weight_total > 0:
+                # pesata sui pezzi totali (equivalente a Quality complessiva)
+                oee_weighted = round((tot_good / weight_total) * 100.0, 2)
+
+            # OEE complessivo macchina (A*P*Q) usando aggregati tempo/pezzi
+            a_m = None
+            p_m = None
+            q_m = None
+            oee_overall = None
+            tot_total = tot_good + tot_scrap + tot_toric
+            if sum_planned_s > 0 and sum_operating_s >= 0:
+                a_m = _cap01(sum_operating_s / sum_planned_s)
+            if sum_operating_s > 0 and sum_ideal_total_s > 0:
+                p_m = _cap01(sum_ideal_total_s / sum_operating_s)
+            if tot_total > 0:
+                q_m = _cap01(float(tot_good) / float(tot_total))
+            if a_m is not None and p_m is not None and q_m is not None:
+                oee_overall = round((a_m * p_m * q_m) * 100.0, 2)
+
+            machines_out[mid] = {
+                "id": m.id,
+                "name": m.name,
+                "stations": st_out,
+                "totals": {
+                    "good": tot_good,
+                    "scrap": tot_scrap,
+                    "toric": tot_toric,
+                    "total": tot_good + tot_scrap + tot_toric,
+                    "oee": round(oee_sum, 2) if oee_vals else None,          # somma OEE stazioni (come richiesto)
+                    "oee_avg": round(oee_avg, 2) if oee_avg is not None else None,
+                    "oee_weighted": oee_weighted,
+                    "oee_overall": oee_overall,
+                    "availability": round(a_m * 100.0, 2) if a_m is not None else None,
+                    "performance": round(p_m * 100.0, 2) if p_m is not None else None,
+                    "quality": round(q_m * 100.0, 2) if q_m is not None else None,
+                },
+            }
+    except Exception:
+        machines_out = {}
+
+
+    return {
+        "ok": True,
+        "timestamp_ms": now_ms,
+        "values": values,
+        "plc_status": plc_status,
+        "machines": machines_out,
+    }
 
 
 def write_by_name_multi(plc_id: str, name: str, value: str) -> Dict[str, Any]:
@@ -229,80 +448,88 @@ def write_value(plc_id: str, var_name: str, value: object) -> None:
     if access not in ("W", "RW"):
         raise ValueError(f"Variabile '{var_name}' non scrivibile (access={access})")
 
-    # costruisci client con i NOMI che hai nel tuo FinsUdpClient
-    client = FinsUdpClient(
-        plc_ip=str(plc.fins.plc_ip),
-        plc_node=int(plc.fins.plc_node),
-        pc_node=int(plc.fins.local_node),   # nel tuo client si chiama pc_node
-        port=int(plc.fins.plc_port),
-        timeout_s=float(getattr(plc.fins, "timeout_s", None) or getattr(plc.fins, "timeout", None) or FINS_TIMEOUT_S),
-    )
+    # NOTE:
+    # La UI fa polling (snapshot/WS). Se un operatore scrive mentre e' in corso una lettura,
+    # su Omron FINS/UDP e' facile incorrere in socket.timeout.
+    # Serializziamo anche le SCRITTURE con lo stesso lock per PLC e usiamo lo stesso
+    # client/timeout delle letture.
 
-    dt = (field.data_type or "").upper()
+    import socket
 
-    # -------------------------
-    # BOOL_BIT
-    # -------------------------
-    if dt == "BOOL_BIT":
-        if not field.area:
-            raise ValueError("BOOL_BIT richiede area (CIO/WR/HR/DM)")
-        if field.bit is None:
-            raise ValueError("BOOL_BIT richiede bit (0..15)")
+    def _do_write() -> None:
+        client = _client_from_plc(plc)
+        dt = (field.data_type or "").upper()
 
-        v = str(value).strip().lower()
-        b = 1 if v in ("1", "true", "on", "yes") else 0
+        # -------------------------
+        # BOOL_BIT
+        # -------------------------
+        if dt == "BOOL_BIT":
+            if not field.area:
+                raise ValueError("BOOL_BIT richiede area (CIO/WR/HR/DM)")
+            if field.bit is None:
+                raise ValueError("BOOL_BIT richiede bit (0..15)")
 
-        client.write_bit(
-            area=str(field.area).upper(),
-            word_addr=int(field.dm),
-            bit=int(field.bit),
-            value=b,
-        )
-        return
+            v = str(value).strip().lower()
+            b = 1 if v in ("1", "true", "on", "yes") else 0
 
-    # -------------------------
-    # DM WORD / WORDS
-    # -------------------------
-    dm = int(field.dm)
-    word_order = (field.word_order or "LOW_HIGH").upper()
+            client.write_bit(
+                area=str(field.area).upper(),
+                word_addr=int(field.dm),
+                bit=int(field.bit),
+                value=b,
+            )
+            return
 
-    def split_u32(n: int) -> tuple[int, int]:
-        n = int(n) & 0xFFFFFFFF
-        hi = (n >> 16) & 0xFFFF
-        lo = n & 0xFFFF
-        return (lo, hi) if word_order == "LOW_HIGH" else (hi, lo)
+        # -------------------------
+        # DM WORD / WORDS
+        # -------------------------
+        dm = int(field.dm)
+        word_order = (field.word_order or "LOW_HIGH").upper()
 
-    if dt in ("UINT16", "INT16"):
+        def split_u32(n: int) -> tuple[int, int]:
+            n = int(n) & 0xFFFFFFFF
+            hi = (n >> 16) & 0xFFFF
+            lo = n & 0xFFFF
+            return (lo, hi) if word_order == "LOW_HIGH" else (hi, lo)
+
+        if dt in ("UINT16", "INT16"):
+            try:
+                n = int(float(value))
+            except Exception:
+                raise ValueError("Valore non valido (atteso intero 16-bit)")
+
+            client.write_dm_words(dm, [n & 0xFFFF])
+            return
+
+        if dt in ("UINT32", "INT32"):
+            try:
+                n = int(float(value))
+            except Exception:
+                raise ValueError("Valore non valido (atteso intero 32-bit)")
+
+            w0, w1 = split_u32(n)
+            client.write_dm_words(dm, [w0, w1])
+            return
+
+        if dt == "REAL":
+            try:
+                fv = float(value)
+            except Exception:
+                raise ValueError("Valore non valido (atteso REAL/float)")
+
+            raw = struct.pack(">f", fv)
+            hi = int.from_bytes(raw[0:2], "big")
+            lo = int.from_bytes(raw[2:4], "big")
+            words = [lo, hi] if word_order == "LOW_HIGH" else [hi, lo]
+            client.write_dm_words(dm, words)
+            return
+
+        raise ValueError(f"data_type non supportato in write: {dt}")
+
+    # serializza per PLC + retry 1 volta su timeout
+    with _plc_lock(plc_id):
         try:
-            n = int(float(value))
-        except Exception:
-            raise ValueError("Valore non valido (atteso intero 16-bit)")
-
-        client.write_dm_words(dm, [n & 0xFFFF])
-        return
-
-    if dt in ("UINT32", "INT32"):
-        try:
-            n = int(float(value))
-        except Exception:
-            raise ValueError("Valore non valido (atteso intero 32-bit)")
-
-        w0, w1 = split_u32(n)
-        client.write_dm_words(dm, [w0, w1])
-        return
-
-    if dt == "REAL":
-        try:
-            fv = float(value)
-        except Exception:
-            raise ValueError("Valore non valido (atteso REAL/float)")
-
-        # float -> 2 words
-        raw = struct.pack(">f", fv)         # big endian bytes
-        hi = int.from_bytes(raw[0:2], "big")
-        lo = int.from_bytes(raw[2:4], "big")
-        words = [lo, hi] if word_order == "LOW_HIGH" else [hi, lo]
-        client.write_dm_words(dm, words)
-        return
-
-    raise ValueError(f"data_type non supportato in write: {dt}")
+            _do_write()
+        except socket.timeout:
+            time.sleep(0.15)
+            _do_write()

@@ -147,6 +147,7 @@ async function refreshMe(){
     const sideUser  = $("sideUser");
 
     const navCfg        = $("nav_cfg");
+    const navMachines   = $("nav_machines");
     const navUsers      = $("nav_users");
     const navLog        = $("nav_log");
     const navChat       = $("nav_chat");
@@ -162,6 +163,7 @@ async function refreshMe(){
       try{ showLoginUI(false); }catch(e){}
 
       setDisplay(navCfg, "inline-block");
+      setDisplay(navMachines, "inline-block");
       setDisplay(navUsers, "inline-block");
       setDisplay(navLog, "inline-block");
       setDisplay(navChat, "inline-block");
@@ -185,6 +187,7 @@ return;
       const canSeeLogs = ((normRole(me.role)==="admin" || normRole(me.role)==="superadmin") || me.role === "operator" || me.role === "maintenance");
 
       setDisplay(navCfg, isAdmin ? "inline-block" : "none");
+      setDisplay(navMachines, isAdmin ? "inline-block" : "none");
       setDisplay(navUsers, isAdmin ? "inline-block" : "none");
       setDisplay(navLog, canSeeLogs ? "inline-block" : "none");
       setDisplay(navChat, "inline-block");
@@ -192,6 +195,7 @@ return;
       setDisplay(navShifts, isSuper ? "inline-block" : "none");
 if(isAdmin){
         if (typeof loadConfig === "function") await loadConfig();
+        if (typeof loadMachines === "function") await loadMachines(false);
         if (typeof loadUsers === "function") await loadUsers();
       }
       if(isSuper){
@@ -215,10 +219,12 @@ if(isAdmin){
       try{ window.__idleHide?.(); }catch(e){}
       try{ hideIdleBanner(); }catch(e){}
       setDisplay(navCfg, "none");
+      setDisplay(navMachines, "none");
       setDisplay(navUsers, "none");
       setDisplay(navLog, "none");
       setDisplay(navChat, "none");
       setDisplay(navPrevManage, "none");
+      setDisplay(navShifts, "none");
       try{ showSection("home"); }catch(e){}
     }
   }catch(e){
@@ -243,9 +249,11 @@ if(isAdmin){
     try{ window.__idleHide?.(); }catch(_){}
     try{ hideIdleBanner(); }catch(_){}
     setDisplay(document.getElementById("nav_cfg"), "none");
+	    setDisplay(document.getElementById("nav_machines"), "none");
     setDisplay(document.getElementById("nav_users"), "none");
     setDisplay(document.getElementById("nav_log"), "none");
     setDisplay(document.getElementById("nav_prevmanage"), "none");
+	    setDisplay(document.getElementById("nav_shifts"), "none");
     try{ showSection("home"); }catch(_){}
   }
 }

@@ -15,14 +15,19 @@
   .nav{
     display:flex;
     flex-direction:column;
-    gap:8px;
+    gap:6px;
     margin-top: 10px;
+    /* allow internal scrolling inside sidebar */
+    overflow: auto;
+    padding-bottom: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
   .nav button{
     width:100%;
     text-align:left;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border-radius: 12px;
     border:1px solid var(--border);
     background: transparent;
@@ -39,7 +44,7 @@
   .nav .hint{
     font-size: 12px;
     color: var(--muted);
-    margin: 2px 2px 10px;
+    margin: 6px 2px 10px;
   }
 
   .leftTop{
@@ -549,4 +554,132 @@
   align-items: center;
   gap: 16px;           /* <— aumenta/diminuisci distanza qui */
   flex-wrap: wrap;
+}
+
+
+/* Generic modal card (riusa stile login modal) */
+.modal-card{
+  display:none;
+  position:fixed;
+  top:50%; left:50%;
+  transform: translate(-50%,-50%);
+  width: min(720px, calc(100vw - 32px));
+  z-index: 1001;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 18px;
+  padding: 18px 18px 16px 18px;
+  box-shadow:
+    0 24px 80px rgba(0,0,0,.55),
+    0 2px 0 rgba(255,255,255,.04) inset;
+}
+.modal-card.open{ display:block; }
+
+@supports not (color-mix(in srgb, white 50%, black)){
+  .modal-card{ border: 1px solid var(--border); }
+}
+
+.modal-card .cardHead{
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+
+/* ===== Dashboard Gauges ===== */
+.row3{
+  display:grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap:12px;
+}
+@media (max-width: 900px){
+  .row3{ grid-template-columns: 1fr; }
+}
+
+.gauge-grid{
+  display:grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap:14px;
+  align-items:stretch;
+}
+@media (max-width: 1100px){
+  .gauge-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px){
+  .gauge-grid{ grid-template-columns: 1fr; }
+}
+
+.gaugeCard{
+  background: rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;
+  padding:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:170px;
+}
+
+.gauge{
+  --p: 0;
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  background: conic-gradient(var(--ok) calc(var(--p) * 1%), rgba(255,255,255,0.12) 0);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35);
+}
+.gauge.is-null{
+  background: conic-gradient(rgba(255,255,255,0.12) 0, rgba(255,255,255,0.12) 100%);
+  opacity: 0.75;
+}
+.gaugeInner{
+  width:108px;
+  height:108px;
+  border-radius:50%;
+  background: rgba(0,0,0,0.55);
+  border:1px solid rgba(255,255,255,0.08);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+.gaugeValue{
+  font-size:22px;
+  font-weight:800;
+  letter-spacing:0.3px;
+}
+.gaugeLabel{
+  font-size:12px;
+  opacity:0.8;
+}
+
+.kpi-grid{
+  display:grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap:12px;
+}
+@media (max-width: 1100px){
+  .kpi-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px){
+  .kpi-grid{ grid-template-columns: 1fr; }
+}
+.kpi{
+  background: rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;
+  padding:12px 14px;
+}
+.kpiTitle{
+  font-size:12px;
+  opacity:0.8;
+}
+.kpiValue{
+  font-size:24px;
+  font-weight:800;
+  margin-top:6px;
 }

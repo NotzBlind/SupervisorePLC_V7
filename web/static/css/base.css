@@ -24,10 +24,17 @@ body{
     background: var(--sidebar);
     border-right: 1px solid var(--border);
     padding: 16px 14px;
+    /*
+      Sidebar layout:
+      - Flex column so the nav can scroll independently.
+      - Fixes cases where some nav buttons appear stuck at the bottom.
+    */
     position: sticky;
     top:0;
     height: 100vh;
-    overflow:auto;
+    overflow: hidden;
+    display:flex;
+    flex-direction: column;
   }
 
 

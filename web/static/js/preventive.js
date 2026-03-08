@@ -123,8 +123,12 @@ function connectWS(){
       return;
     }
     const snap = msg;
-    if(!snapshot) buildLiveOnce(snap);
-    updateLive(snap);
+    if(!snapshot){
+      try{ buildLiveOnce(snap); }catch(e){}
+      try{ buildHomeMachinesOnce?.(snap); }catch(e){}
+    }
+    try{ updateLive(snap); }catch(e){}
+    try{ updateHomeMachines?.(snap); }catch(e){}
   };
   ws.onclose=()=>setTimeout(connectWS, 1000);
 }

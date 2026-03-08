@@ -128,13 +128,17 @@ function ensureDefaultVars(plc){
   const defaults = [
     { name: "TCM", data_type: "REAL", access: "R", word_order: "LOW_HIGH" },
     { name: "OEE", data_type: "REAL", access: "R", word_order: "LOW_HIGH" },
-    { name: "Good", data_type: "INT32", access: "R", word_order: "LOW_HIGH" },
-    { name: "Scrap", data_type: "INT32", access: "R", word_order: "LOW_HIGH" },
+    { name: "GoodCount", data_type: "UINT32", access: "R", word_order: "LOW_HIGH" },
+    { name: "ScrapCount", data_type: "UINT32", access: "R", word_order: "LOW_HIGH" },
+    { name: "ToricCount", data_type: "UINT32", access: "R", word_order: "LOW_HIGH" },
   ];
 
   plc.dm_fields = plc.dm_fields || [];
   for(const d of defaults){
-    const exists = plc.dm_fields.some(f => f.name === d.name);
+    // compatibilità: se esistono legacy Good/Scrap non aggiungere i nuovi
+    const exists = plc.dm_fields.some(f => f.name === d.name) ||
+                   (d.name==="GoodCount" && plc.dm_fields.some(f=>f.name==="Good")) ||
+                   (d.name==="ScrapCount" && plc.dm_fields.some(f=>f.name==="Scrap"));
     if(!exists){
       plc.dm_fields.unshift({
         name: d.name, dm: 0, data_type: d.data_type,
@@ -144,7 +148,7 @@ function ensureDefaultVars(plc){
     }
   }
   for(const f of plc.dm_fields){
-    if(["TCM","OEE","Good","Scrap"].includes(f.name)){
+    if(["TCM","OEE","GoodCount","ScrapCount","ToricCount","Good","Scrap"].includes(f.name)){
       f.is_default = true;
       if(!f.access) f.access = "R";
       if(!f.word_order && (f.data_type==="REAL" || f.data_type==="INT32" || f.data_type==="UINT32")){
@@ -523,4 +527,50 @@ function renderFieldsTableUnified(plc){
 
   wrap.appendChild(tbl);
   return wrap;
+}
+
+
+// === PLC Selection for Live View ===
+async function renderPlcSelector(plcs) {
+  const container = document.createElement("div");
+  container.style.marginTop = "20px";
+
+  const label = document.createElement("label");
+  label.innerText = "PLC da visualizzare nel Live:";
+  label.style.display = "block";
+  label.style.marginBottom = "8px";
+
+  const select = document.createElement("select");
+  select.multiple = true;
+  select.style.width = "100%";
+  select.style.height = "120px";
+
+  plcs.forEach(plc => {
+    const option = document.createElement("option");
+    option.value = plc.name || plc.ip;
+    option.text = plc.name || plc.ip;
+    select.appendChild(option);
+  });
+
+  select.addEventListener("change", () => {
+    const selected = Array.from(select.selectedOptions).map(o => o.value);
+    localStorage.setItem("selected_live_plcs", JSON.stringify(selected));
+  });
+
+  container.appendChild(label);
+  container.appendChild(select);
+
+  document.getElementById("config-root")?.appendChild(container);
+}
+
+// Hook after config load
+if (typeof loadConfig === "function") {
+  const originalLoadConfig = loadConfig;
+  loadConfig = async function() {
+    const cfg = await originalLoadConfig();
+    if (cfg && cfg.plcs) {
+      renderPlcSelector(cfg.plcs);
+    }
+    return cfg;
+  }
 }

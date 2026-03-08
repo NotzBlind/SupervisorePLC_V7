@@ -25,5 +25,13 @@
         "reset_source_on_ack": false
       }
     ]
+  },
+  "PLC2": {
+    "alarm_output": {
+      "var": "",
+      "on_value": 1,
+      "off_value": 0
+    },
+    "alarms": []
   }
 }

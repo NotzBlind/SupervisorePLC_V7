@@ -1,3 +1,37 @@
+
+
+// === Filter PLCs based on selection ===
+function filterSelectedPlcs(data) {
+  const selected = JSON.parse(localStorage.getItem("selected_live_plcs") || "[]");
+  if (!selected.length) return data;
+  return data.filter(plc => selected.includes(plc.name || plc.ip));
+}
+
+
+// === Auto-rebuild LIVE table when PLC list changes (e.g., after config save/delete) ===
+let __livePlcKey = null;
+function __plcKeyFromSnap(snap){
+  try{
+    const ids = Object.keys((snap && snap.plc_status) ? snap.plc_status : {}).sort();
+    return ids.join("|");
+  }catch(e){ return ""; }
+}
+function __maybeRebuildLive(snap){
+  const key = __plcKeyFromSnap(snap);
+  if(__livePlcKey === null){
+    __livePlcKey = key;
+    return;
+  }
+  if(key !== __livePlcKey){
+    __livePlcKey = key;
+    try{
+      liveRowBuilt.clear();
+      liveValCell.clear();
+      buildLiveOnce(snap);
+    }catch(e){ /* ignore */ }
+  }
+}
+
 /* ============================================================
    LIVE (WS + render once + update cells)
    ============================================================ */
@@ -66,6 +100,8 @@ function buildLiveOnce(snap){
 }
 
 function updateLive(snap){
+  __maybeRebuildLive(snap);
+
   snapshot = snap;
 
   // preventiva alarms

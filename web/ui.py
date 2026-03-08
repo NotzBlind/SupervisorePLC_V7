@@ -30,7 +30,8 @@ _HTML = r"""<!doctype html>
 
     <div class="nav">
       <button id="nav_home" class="active">Home</button>
-      <button id="nav_cfg" style="display:none;">Configurazione</button>
+      <button id="nav_cfg" style="display:none;">Configurazione PLC</button>
+      <button id="nav_machines" style="display:none;">Configurazione macchine</button>
       <button id="nav_users" style="display:none;">Gestione utenti</button>
       <button id="nav_log" style="display:none;">Log</button>
       <button id="nav_chat" style="display:none;">Chat</button>
@@ -96,17 +97,65 @@ _HTML = r"""<!doctype html>
           </div>
         </div>
 
-        <div class="card" id="plc_card">
-          <h3>PLC</h3>
-          <div class="row2">
+        <div class="card" id="machine_home_card">
+          <h3>Dashboard</h3>
+
+          <div class="row3">
             <div>
-              <label>PLC attivo</label>
-              <select id="plc_select"></select>
+              <label>Vista</label>
+              <select id="home_view_mode">
+                <option value="machine">Macchina</option>
+                <option value="station">Stazione</option>
+              </select>
             </div>
             <div>
-              <label>Stato</label>
-              <div id="plc_status" class="small">-</div>
+              <label>Selezione</label>
+              <select id="home_target_select"></select>
             </div>
+            <div>
+              <label>Riepilogo</label>
+              <div id="home_summary" class="small">-</div>
+            </div>
+          </div>
+
+          <div class="sep"></div>
+
+          <div class="gauge-grid">
+            <div class="gaugeCard">
+              <div class="gauge" id="g_oee" data-value="0"><div class="gaugeInner"><div class="gaugeValue" id="g_oee_v">-</div><div class="gaugeLabel">OEE%</div></div></div>
+            </div>
+            <div class="gaugeCard">
+              <div class="gauge" id="g_a" data-value="0"><div class="gaugeInner"><div class="gaugeValue" id="g_a_v">-</div><div class="gaugeLabel">A%</div></div></div>
+            </div>
+            <div class="gaugeCard">
+              <div class="gauge" id="g_p" data-value="0"><div class="gaugeInner"><div class="gaugeValue" id="g_p_v">-</div><div class="gaugeLabel">P%</div></div></div>
+            </div>
+            <div class="gaugeCard">
+              <div class="gauge" id="g_q" data-value="0"><div class="gaugeInner"><div class="gaugeValue" id="g_q_v">-</div><div class="gaugeLabel">Q%</div></div></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-top:14px;">
+            <div class="kpi">
+              <div class="kpiTitle">Pezzi buoni</div>
+              <div class="kpiValue mono" id="k_good">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpiTitle">Pezzi scarto</div>
+              <div class="kpiValue mono" id="k_scrap">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpiTitle">Pezzi torici</div>
+              <div class="kpiValue mono" id="k_toric">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpiTitle">Totale pezzi</div>
+              <div class="kpiValue mono" id="k_total">-</div>
+            </div>
+          </div>
+
+          <div class="small" style="margin-top:10px; opacity:.85;">
+            Suggerimento: puoi passare da <b>Macchina</b> a <b>Stazione</b> per vedere i gauge sul singolo PLC della stazione.
           </div>
         </div>
 
@@ -131,17 +180,15 @@ _HTML = r"""<!doctype html>
           </div>
         </div>
 
-        <div class="card" id="live_card">
-          <h3>LIVE</h3>
-          <div class="small">Aggiornamento solo valori (niente refresh tabella). BOOL_BIT con pulsanti ON/OFF.</div>
-          <div id="live"></div>
-        </div>
-
       </section>
 
       <!-- CONFIG -->
       <section class="section" id="sec_cfg">
         <div class="card" id="cfg_card">
+
+
+
+
           <h3>CONFIG (Admin)</h3>
 
           <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
@@ -209,6 +256,128 @@ _HTML = r"""<!doctype html>
           </div>
 
           <div id="cfg_plc_block" style="margin-top:12px;"></div>
+        </div>
+                <div class="card" id="live_card">
+          <h3>LIVE</h3>
+          <div class="small">Aggiornamento solo valori (niente refresh tabella). BOOL_BIT con pulsanti ON/OFF.</div>
+          <div class="row2" style="margin-top:10px;">
+            <div>
+              <label>PLC attivo</label>
+              <select id="plc_select"></select>
+            </div>
+            <div>
+              <label>Stato</label>
+              <div id="plc_status" class="small">-</div>
+            </div>
+          </div>
+
+          <div id="live"></div>
+        </div>
+      </section>
+
+      <!-- MACHINES -->
+      <section class="section" id="sec_machines">
+        <div class="card" id="machines_card">
+          <h3>CONFIGURAZIONE MACCHINE (Admin)</h3>
+          <div class="small">Crea macchine, aggiungi N stazioni e associa un PLC a ciascuna stazione (un PLC può essere usato una sola volta).</div>
+
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+            <button id="btn_reload_machines">Ricarica</button>
+            <button class="primary" id="btn_save_machines">Salva</button>
+            <span id="machines_status" class="small"></span>
+          </div>
+
+          <div class="sep"></div>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
+            <div style="min-width:220px;">
+              <label>ID macchina</label>
+              <input id="mach_id" placeholder="Es: M1"/>
+            </div>
+            <div style="min-width:260px;">
+              <label>Nome macchina</label>
+              <input id="mach_name" placeholder="Es: Linea confezionamento"/>
+            </div>
+            <button class="primary" id="btn_add_machine">Aggiungi macchina</button>
+          </div>
+
+          <div class="sep"></div>
+          <div id="machines_list"></div>
+          <div id="vars_backdrop" class="modal-backdrop"></div>
+          <div id="vars_modal" class="card modal-card">
+            <div class="cardHead">
+              <h3 id="vars_title">Variabili stazione</h3>
+              <div class="small">Seleziona quali variabili del PLC usare per contatori e calcolo OEE (A*P*Q).</div>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px;">
+              <div style="min-width:220px;">
+                <label>Pezzi buoni</label>
+                <select id="vars_good"></select>
+                <div class="small">Vuoto = default <span class="mono">GoodCount</span></div>
+              </div>
+
+              <div style="min-width:220px;">
+                <label>Pezzi scarto</label>
+                <select id="vars_scrap"></select>
+                <div class="small">Vuoto = default <span class="mono">ScrapCount</span></div>
+              </div>
+
+              <div style="min-width:220px;">
+                <label>Pezzi torici</label>
+                <select id="vars_toric"></select>
+                <div class="small">Vuoto = default <span class="mono">ToricCount</span></div>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="small" style="margin-top:6px;">OEE completo (calcolato dal software):</div>
+            <div class="small">Availability = Operating / Planned — Performance = (IdealCycle * Totale) / Operating — Quality = Buoni / Totale</div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px;">
+              <div style="min-width:220px;">
+                <label>Planned time</label>
+                <select id="vars_planned"></select>
+                <div class="small">Tempo pianificato (es. secondi turno)</div>
+                <div class="small">Scale <input id="vars_planned_scale" type="number" step="0.001" value="1" style="width:110px;"/> (moltiplicatore)</div>
+              </div>
+
+              <div style="min-width:220px;">
+                <label>Run time</label>
+                <select id="vars_run"></select>
+                <div class="small">Tempo operativo / marcia</div>
+                <div class="small">Scale <input id="vars_run_scale" type="number" step="0.001" value="1" style="width:110px;"/> (moltiplicatore)</div>
+              </div>
+
+              <div style="min-width:220px;">
+                <label>Down time (opz.)</label>
+                <select id="vars_down"></select>
+                <div class="small">Se non imposti Run time, può usare Planned - Down</div>
+                <div class="small">Scale <input id="vars_down_scale" type="number" step="0.001" value="1" style="width:110px;"/> (moltiplicatore)</div>
+              </div>
+
+              <div style="min-width:220px;">
+                <label>Ideal cycle</label>
+                <select id="vars_ideal"></select>
+                <div class="small">Tempo ciclo ideale (s/pezzo)</div>
+                <div class="small">Scale <input id="vars_ideal_scale" type="number" step="0.001" value="1" style="width:110px;"/> (moltiplicatore)</div>
+              </div>
+
+              <div style="min-width:220px;">
+                <label>Totale pezzi (opz.)</label>
+                <select id="vars_total"></select>
+                <div class="small">Vuoto = buoni+scarto+torici</div>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+              <button id="btn_vars_close">Annulla</button>
+              <button class="primary" id="btn_vars_save">Applica</button>
+            </div>
+          </div>
+
         </div>
       </section>
 
@@ -588,6 +757,7 @@ _HTML = r"""<!doctype html>
 <script defer src="/static/js/users.js?v=4"></script>
 <script defer src="/static/js/log.js?v=3"></script>
 <script defer src="/static/js/preventive.js"></script>
+<script defer src="/static/js/machines.js?v=1"></script>
 <script defer src="/static/js/shifts.js?v=1"></script>
 <script defer src="/static/js/chat.js?v=8"></script>
 <script defer src="/static/js/app.js?v=4"></script>

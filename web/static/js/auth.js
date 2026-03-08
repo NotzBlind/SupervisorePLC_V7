@@ -36,6 +36,8 @@ function initAuthUI(){
     try{ window.__idleStop?.(); }catch(e){}
     try{ await fetch("/api/logout?reason=manual", { method:"POST", headers:{...authHeaders()} }); }catch(e){}
     setToken("");
+    // Dopo logout: mostra solo HOME (nasconde eventuali sezioni admin rimaste attive)
+    try{ if(typeof showSection === "function") showSection("home"); }catch(e){}
     await refreshMe();
     forceLiveUiRefresh();
   };
@@ -74,6 +76,17 @@ function initAuthUI(){
     try{ fetch("/api/logout?reason=idle", { method:"POST", headers:{...authHeaders()} }).catch(()=>{}); }catch(e){}
     try{ setToken(""); }catch(e){}
 hideBanner();
+    // In caso di idle timeout, riportiamo sempre alla HOME in modo "hard" (senza dipendere dalla sidebar)
+    try{
+      document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+      const h = document.getElementById("sec_home");
+      if(h) h.classList.add("active");
+      // prova anche la nav (se presente)
+      document.querySelectorAll("[id^='nav_']").forEach(n=>n.classList.remove("active"));
+      const nh = document.getElementById("nav_home");
+      if(nh) nh.classList.add("active");
+    }catch(e){}
+    try{ if(typeof showSection === "function") showSection("home"); }catch(e){}
     try{
       refreshMe().then(()=>{ try{ forceLiveUiRefresh(); }catch(e){} });
     }catch(e){}
