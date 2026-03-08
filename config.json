@@ -11,10 +11,19 @@
         "plc_ip": "192.168.178.200",
         "plc_node": 200,
         "plc_port": 9600,
-        "local_node": 201,
-        "timeout_s": 3.0
+        "local_node": 201
       },
       "dm_fields": [
+        {
+          "name": "ToricCount",
+          "dm": 214,
+          "data_type": "UINT32",
+          "bit": null,
+          "area": null,
+          "access": "R",
+          "word_order": "LOW_HIGH",
+          "is_default": true
+        },
         {
           "name": "Scrap",
           "dm": 12,
@@ -107,6 +116,31 @@
         }
       ],
       "preventive": null
+    }
+  ],
+  "machines": [
+    {
+      "id": "M1",
+      "name": "Scarico",
+      "stations": [
+        {
+          "id": "S1",
+          "name": "Stz1",
+          "plc_id": "PLC1",
+          "good_var": "Test",
+          "scrap_var": "Test",
+          "toric_var": "ToricCount",
+          "planned_time_var": "",
+          "run_time_var": "",
+          "down_time_var": "",
+          "ideal_cycle_var": "",
+          "total_count_var": "",
+          "planned_time_scale": 1.0,
+          "run_time_scale": 1.0,
+          "down_time_scale": 1.0,
+          "ideal_cycle_scale": 1.0
+        }
+      ]
     }
   ]
 }

@@ -27,6 +27,7 @@ def _default_fields() -> List[DmField]:
         DmField(name="OEE", dm=202, data_type="REAL", access="R", word_order="LOW_HIGH", is_default=True),
         DmField(name="GoodCount", dm=210, data_type="UINT32", access="R", word_order="LOW_HIGH", is_default=True),
         DmField(name="ScrapCount", dm=212, data_type="UINT32", access="R", word_order="LOW_HIGH", is_default=True),
+        DmField(name="ToricCount", dm=214, data_type="UINT32", access="R", word_order="LOW_HIGH", is_default=True),
     ]
 
 
@@ -53,7 +54,7 @@ def default_config() -> Config:
         fins=FinsConnection(plc_ip="192.168.178.200", plc_node=200, plc_port=9600, local_node=201),
         dm_fields=_ensure_defaults([]),
     )
-    return Config(auth={"enabled": True, "secret_key": "CHANGE_ME_SUPERVISORE_SECRET"}, plcs=[plc])
+    return Config(auth={"enabled": True, "secret_key": "CHANGE_ME_SUPERVISORE_SECRET"}, plcs=[plc], machines=[])
 
 
 def _migrate_old_config(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -72,6 +73,7 @@ def _migrate_old_config(data: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "auth": data.get("auth", {"enabled": True, "secret_key": "CHANGE_ME_SUPERVISORE_SECRET"}),
             "plcs": [plc],
+            "machines": [],
         }
 
 
@@ -169,6 +171,10 @@ def load_config() -> Config:
 
         data = _migrate_old_config(original)
         data = _migrate_preventive_alarms(data)
+
+        # nuova sezione "machines"
+        if "machines" not in data:
+            data["machines"] = []
 
         cfg = Config.model_validate(data)
 

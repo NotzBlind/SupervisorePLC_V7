@@ -348,6 +348,42 @@ def api_get_config(_=Depends(require_role("admin"))):
     return JSONResponse(data)
 
 
+# ------------------------------------------------------------
+# MACHINES API (admin only)
+# ------------------------------------------------------------
+@app.get("/api/machines")
+def api_get_machines(_=Depends(require_role("admin"))):
+    cfg = load_config()
+    return {"machines": [m.model_dump(mode="json") for m in (cfg.machines or [])]}
+
+
+@app.post("/api/machines")
+async def api_set_machines(payload: dict, user=Depends(require_role("admin"))):
+    """Aggiorna SOLO la sezione machines mantenendo la configurazione PLC."""
+    try:
+        machines = payload.get("machines")
+        if machines is None:
+            raise ValueError("Payload deve contenere 'machines'")
+
+        cfg = load_config()
+        data = cfg.model_dump(mode="json")
+        data["machines"] = machines
+
+        new_cfg = Config.model_validate(data)
+        save_config(new_cfg)
+
+        try:
+            add_audit_log(username=user.username, action="MACHINES_SAVE", entity="machines", detail="Configurazione macchine salvata")
+        except Exception:
+            pass
+
+        await _broadcast_event("config_changed")
+        await _broadcast_event("auditlog_changed")
+        return {"ok": True}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 
 
 
